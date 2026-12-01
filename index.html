@@ -1,667 +1,729 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="scroll-smooth dark">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Vytor Freitas - Terminal Portfolio</title>
-  
-  <!-- Tailwind CSS via CDN -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vytor Freitas — TI, Cloud &amp; Gestão Administrativa</title>
+  <meta name="description" content="Portfólio profissional de Vytor Hugo Barbosa Pacheco de Freitas. Atuação híbrida em Tecnologia da Informação, Cloud AWS e Rotinas Administrativas com foco em Home Office." />
+
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
 
-  <style>
-    /* Oculta as barras de rolagem mas mantém a funcionalidade */
-    ::-webkit-scrollbar { width: 8px; }
-    ::-webkit-scrollbar-track { background: #050505; }
-    ::-webkit-scrollbar-thumb { background: #1f2937; border-radius: 4px; }
-    ::-webkit-scrollbar-thumb:hover { background: #22c55e; }
-
-    /* Efeito de brilho de terminal para textos selecionados */
-    .glow-text {
-      text-shadow: 0 0 10px rgba(34, 197, 94, 0.3);
-    }
-
-    /* Estilos do Mini Teclado Interativo */
-    .key {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 24px;
-      height: 24px;
-      font-size: 10px;
-      color: #52525b; /* gray-600 */
-      background-color: #0a0a0a;
-      border: 1px solid #1f2937; /* gray-800 */
-      border-radius: 4px;
-      transition: all 0.2s ease;
-      cursor: crosshair;
-      user-select: none;
-    }
-    @media (min-width: 640px) {
-      .key {
-        width: 32px;
-        height: 32px;
-        font-size: 12px;
-      }
-    }
-    .key:hover {
-      background-color: rgba(34, 197, 94, 0.15); /* Fundo verde translúcido */
-      color: #4ade80; /* Texto verde vibrante */
-      border-color: #22c55e; /* Borda verde */
-      box-shadow: 0 0 12px rgba(34, 197, 94, 0.6); /* Brilho neon */
-      transform: translateY(-2px); /* Efeito de tecla sendo "solta/pressionada" */
-      z-index: 10;
-    }
-
-    /* Estilos do Jogo Termo (Termo Dev) */
-    .termo-cell {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 24px;
-      height: 24px;
-      font-size: 14px;
-      font-weight: bold;
-      color: #a1a1aa;
-      background-color: #0a0a0a;
-      border: 1px solid #1f2937;
-      border-radius: 4px;
-      text-transform: uppercase;
-      transition: all 0.3s ease;
-    }
-    @media (min-width: 640px) {
-      .termo-cell { width: 32px; height: 32px; font-size: 18px; }
-    }
-    .termo-correct {
-      background-color: #22c55e !important;
-      color: #050505 !important;
-      border-color: #22c55e !important;
-      text-shadow: none;
-    }
-    .termo-present {
-      background-color: #eab308 !important;
-      color: #050505 !important;
-      border-color: #eab308 !important;
-      text-shadow: none;
-    }
-    .termo-absent {
-      background-color: #1f2937 !important;
-      color: #52525b !important;
-      border-color: #1f2937 !important;
-      text-shadow: none;
-    }
-    .key.termo-correct:hover { background-color: #4ade80 !important; color: #050505 !important; }
-    .key.termo-present:hover { background-color: #facc15 !important; color: #050505 !important; }
-    .key.termo-absent:hover { background-color: #374151 !important; color: #a1a1aa !important; border-color: #374151 !important; box-shadow: none; }
-  </style>
-</head>
-<body class="min-h-screen bg-[#050505] text-[#a1a1aa] font-mono selection:bg-green-500/30 selection:text-green-200 overflow-x-hidden flex flex-col">
-
-  <div class="max-w-4xl mx-auto px-4 py-12 sm:px-8 space-y-12 flex-grow w-full">
-    
-    <!-- CABEÇALHO / TERMINAL HEADER -->
-    <header class="space-y-6">
-      
-      <!-- Barra Superior do Terminal -->
-      <div class="flex flex-col sm:flex-row sm:justify-between sm:items-end gap-2 border-b border-gray-900 pb-4">
-        <div class="flex items-center gap-2 text-green-500 text-sm sm:text-base">
-          <i data-lucide="terminal" class="w-[18px] h-[18px]"></i>
-          <span>vytor@portfolio:~$</span>
-          <span id="cmd-text" class="text-gray-300"></span>
-          <span class="w-2.5 h-5 bg-green-500 animate-pulse ml-1"></span>
-        </div>
-        <div class="text-xs text-gray-600 hidden sm:block">
-          Último login: <span id="login-date"></span>
-        </div>
-      </div>
-      
-      <!-- Área do Perfil (Nome à esquerda + Foto Maior à direita) -->
-      <div id="hero-section" class="opacity-0 transition-opacity duration-700 ease-in-out flex flex-col-reverse sm:flex-row justify-between items-center gap-8 pt-6">
-        
-        <!-- Textos e Teclado -->
-        <div class="flex flex-col justify-center w-full sm:w-auto text-center sm:text-left">
-          
-          <!-- Área do Jogo Termo (Termo Dev) -->
-          <div class="flex flex-col gap-1 mb-6 mx-auto sm:mx-0 w-fit items-center" id="termo-game-container">
-            <div class="text-xs text-green-500/80 mb-2 flex items-center justify-between w-full px-1">
-              <span>./termo_diario.sh</span>
-              <span id="termo-notification" class="text-yellow-400 opacity-0 transition-opacity ml-4 font-bold"></span>
-            </div>
-            
-            <div id="termo-grid" class="flex flex-col items-center gap-1 mb-2">
-              <!-- JS vai injetar o grid 6x5 aqui -->
-            </div>
-
-            <!-- Mini Teclado Interativo (Agora com data-key para leitura via JS) -->
-            <div class="flex flex-col items-center gap-1 sm:gap-1.5 w-fit" id="termo-keyboard" aria-hidden="true">
-              <!-- Linha 1 -->
-              <div class="flex gap-1 sm:gap-1.5">
-                <div class="key" data-key="Q">Q</div><div class="key" data-key="W">W</div><div class="key" data-key="E">E</div><div class="key" data-key="R">R</div><div class="key" data-key="T">T</div><div class="key" data-key="Y">Y</div><div class="key" data-key="U">U</div><div class="key" data-key="I">I</div><div class="key" data-key="O">O</div><div class="key" data-key="P">P</div>
-              </div>
-              <!-- Linha 2 -->
-              <div class="flex gap-1 sm:gap-1.5 ml-3 sm:ml-4">
-                <div class="key" data-key="A">A</div><div class="key" data-key="S">S</div><div class="key" data-key="D">D</div><div class="key" data-key="F">F</div><div class="key" data-key="G">G</div><div class="key" data-key="H">H</div><div class="key" data-key="J">J</div><div class="key" data-key="K">K</div><div class="key" data-key="L">L</div>
-              </div>
-              <!-- Linha 3 -->
-              <div class="flex gap-1 sm:gap-1.5 ml-6 sm:ml-8">
-                <div class="key px-2 w-auto" data-key="ENTER" title="Enviar">&gt;_</div><div class="key" data-key="Z">Z</div><div class="key" data-key="X">X</div><div class="key" data-key="C">C</div><div class="key" data-key="V">V</div><div class="key" data-key="B">B</div><div class="key" data-key="N">N</div><div class="key" data-key="M">M</div><div class="key px-2 w-auto" data-key="BACKSPACE" title="Apagar">⌫</div>
-              </div>
-            </div>
-          </div>
-
-          <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-100 tracking-tight mb-2 glow-text">
-            Vytor Freitas
-          </h1>
-          <p class="text-green-400 text-sm sm:text-base">&gt; Desenvolvedor de Software</p>
-        </div>
-
-        <!-- FOTO DE PERFIL COM EFEITO TERMINAL -->
-        <div class="flex-shrink-0 relative group">
-          <div class="border border-gray-800 bg-[#0a0a0a] p-2 transition-colors duration-500 group-hover:border-green-500/50">
-            <img 
-              src="Perfil.jpeg" 
-              onerror="this.src='https://placehold.co/400x400/0a0a0a/22c55e?text=Vytor+F.&font=mono'"
-              alt="Vytor Freitas" 
-              class="w-40 h-40 sm:w-52 sm:h-52 md:w-60 md:h-60 object-cover grayscale opacity-80 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-500"
-            />
-          </div>
-          <!-- Efeitos de borda no hover -->
-          <div class="absolute top-0 left-0 w-4 h-4 border-t-2 border-l-2 border-green-500 opacity-0 group-hover:opacity-100 transition-opacity"></div>
-          <div class="absolute bottom-0 right-0 w-4 h-4 border-b-2 border-r-2 border-green-500 opacity-0 group-hover:opacity-100 transition-opacity"></div>
-        </div>
-
-      </div>
-    </header>
-    <!-- CONTEÚDO PRINCIPAL -->
-    <div id="main-content" class="opacity-0 transition-opacity duration-1000 ease-in-out space-y-16">
-      
-      <!-- SESSÃO DE INFO DO SISTEMA -->
-      <section class="border border-gray-800 bg-[#0a0a0a] p-6 relative">
-        <div class="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-green-500/40 to-transparent"></div>
-        <h2 class="text-gray-300 mb-6 font-bold">// INFORMAÇÕES_DO_USUÁRIO</h2>
-        <ul class="space-y-3 text-sm sm:text-base">
-          <li class="flex flex-col sm:flex-row"><span class="w-32 text-gray-600">Nome:</span> <span class="text-gray-300">Vytor Freitas</span></li>
-          <li class="flex flex-col sm:flex-row"><span class="w-32 text-gray-600">Baseado em:</span> <span class="text-gray-300">Brasil</span></li>
-          <li class="flex flex-col sm:flex-row"><span class="w-32 text-gray-600">Profissão:</span> <span class="text-gray-300">Desenvolvedor de Software</span></li>
-          <li class="flex flex-col sm:flex-row items-start sm:items-center">
-            <span class="w-32 text-gray-600">Status:</span> 
-            <span class="text-green-400 flex items-center gap-2 mt-1 sm:mt-0">
-              <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span> 
-              Disponível para novos desafios
-            </span>
-          </li>
-        </ul>
-      </section>
-
-      <!-- SESSÃO: SOBRE MIM -->
-      <section class="space-y-4">
-        <h2 class="text-gray-100 text-lg sm:text-xl border-b border-gray-900 pb-2">[ 01_SOBRE_MIM ]</h2>
-        <p class="leading-relaxed text-gray-400 whitespace-pre-line text-sm sm:text-base">
-Desenvolvedor focado em construir aplicações web modernas, responsivas e de alta performance. 
-Especializado em transformar problemas complexos em interfaces eficientes e de código limpo. 
-Entusiasta da cultura open-source, arquitetura escalável e design minimalista.
-        </p>
-      </section>
-<!-- SESSÃO: EXPERIÊNCIA PROFISSIONAL -->
-      <section class="space-y-6">
-        <h2 class="text-gray-100 text-lg sm:text-xl border-b border-gray-900 pb-2">[ 02_HISTÓRICO_PROFISSIONAL ]</h2>
-        
-        <div class="space-y-8 pl-2 sm:pl-4 border-l border-gray-800 ml-2">
-          
-          <!-- Item 1: SEPLAG -->
-          <div class="relative group">
-            <!-- Ponto na linha do tempo -->
-            <div class="absolute -left-[13px] sm:-left-[21px] top-1.5 w-2 h-2 bg-green-500 rounded-full shadow-[0_0_8px_rgba(34,197,94,0.6)]"></div>
-            
-            <div class="flex flex-col sm:flex-row sm:justify-between sm:items-start mb-1">
-              <h3 class="text-gray-200 font-bold group-hover:text-green-400 transition-colors">&gt; Assistente administrativo de Educação Básica</h3>
-              <span class="text-xs text-green-500/80 font-mono mt-1 sm:mt-0 bg-green-500/10 px-2 py-0.5 rounded border border-green-500/20">[ mar/2025 - Atual ]</span>
-            </div>
-            <p class="text-sm text-gray-500 mb-3">SEPLAG de MG <span class="text-gray-700 mx-1">|</span> Temporário <span class="text-gray-700 mx-1">|</span> Minas Gerais</p>
-            
-            <p class="text-gray-400 text-sm leading-relaxed mb-4">
-              Documentação de alunos, atendimento ao publico e organização de arquivos, 
-              Foco total na burocracia escolar, sem atuação na regência de classes ou docência.
-            </p>
-            
-            <div class="flex flex-wrap gap-2 text-xs text-gray-500 font-mono">
-              
-            </div>
-          </div>
-
-          <!-- Item 2: Ibitelecom -->
-          <div class="relative group">
-            <!-- Ponto na linha do tempo inativo -->
-            <div class="absolute -left-[13px] sm:-left-[21px] top-1.5 w-2 h-2 bg-gray-700 rounded-full group-hover:bg-gray-500 transition-colors"></div>
-            
-            <div class="flex flex-col sm:flex-row sm:justify-between sm:items-start mb-1">
-              <h3 class="text-gray-300 font-bold group-hover:text-gray-100 transition-colors">&gt; Projetista FTTH</h3>
-              <span class="text-xs text-gray-600 font-mono mt-1 sm:mt-0">[ dez/2024 - mar/2025 ]</span>
-            </div>
-            <p class="text-sm text-gray-500 mb-3">Ibitelecom (Ibi) <span class="text-gray-700 mx-1">|</span> Tempo integral <span class="text-gray-700 mx-1">|</span> Híbrido</p>
-            
-            <p class="text-gray-400 text-sm leading-relaxed">
-              Responsável pela elaboração de projetos de rede de fibra óptica (FTTH), criação de diagramas técnicos e operação do sistema MK. Atuação direta no planejamento de infraestrutura de redes.
-            </p>
-          </div>
-
-        </div>
-      </section>
-
-      <!-- SESSÃO: FORMAÇÃO ACADÊMICA -->
-      <section class="space-y-6">
-        <h2 class="text-gray-100 text-lg sm:text-xl border-b border-gray-900 pb-2">[ 03_FORMAÇÃO_ACADÊMICA ]</h2>
-        
-        <div class="grid sm:grid-cols-2 gap-4">
-          
-          <!-- Curso 1: Estácio -->
-          <div class="block border border-gray-800 bg-[#0a0a0a] p-6 hover:border-green-500/50 transition-all duration-300 group relative flex flex-col">
-            <div class="absolute top-0 left-0 w-2 h-2 border-t border-l border-green-500 opacity-0 group-hover:opacity-100 transition-opacity"></div>
-            <div class="absolute bottom-0 right-0 w-2 h-2 border-b border-r border-green-500 opacity-0 group-hover:opacity-100 transition-opacity"></div>
-            
-            <div class="flex justify-between items-start mb-2">
-              <h3 class="text-gray-200 font-bold group-hover:text-green-400 transition-colors">&gt; Engenharia de Software</h3>
-            </div>
-            <p class="text-gray-400 text-sm mb-1">Estácio</p>
-            <p class="text-xs text-gray-600 font-mono mb-4">[ jul/2023 - jul/2027 ]</p>
-            
-            <div class="flex flex-wrap gap-2 text-xs text-gray-500 font-mono mt-auto pt-4 border-t border-gray-900">
-              <span class="bg-[#111] px-2 py-1 border border-gray-800">Dev. de software</span>
-              <span class="bg-[#111] px-2 py-1 border border-gray-800">Dev. web</span>
-              <span class="bg-[#111] px-2 py-1 border border-gray-800">Python</span>
-              <span class="bg-[#111] px-2 py-1 border border-gray-800">JavaScript</span>
-              <span class="bg-[#111] px-2 py-1 border border-gray-800">HTML</span>
-              <span class="bg-[#111] px-2 py-1 border border-gray-800">CSS</span>
-            </div>
-          </div>
-
-          <!-- Curso 2: AWS -->
-          <div class="block border border-gray-800 bg-[#0a0a0a] p-6 hover:border-green-500/50 transition-all duration-300 group relative flex flex-col">
-            <div class="absolute top-0 left-0 w-2 h-2 border-t border-l border-green-500 opacity-0 group-hover:opacity-100 transition-opacity"></div>
-            <div class="absolute bottom-0 right-0 w-2 h-2 border-b border-r border-green-500 opacity-0 group-hover:opacity-100 transition-opacity"></div>
-            
-            <div class="flex justify-between items-start mb-2">
-              <h3 class="text-gray-200 font-bold group-hover:text-green-400 transition-colors">&gt; AWS RE/START Graduate</h3>
-            </div>
-            <p class="text-gray-400 text-sm mb-1">Amazon Web Services (AWS)</p>
-            <p class="text-xs text-gray-600 font-mono mb-4">[ nov/2025 - fev/2026 ]</p>
-            <div class="flex flex-wrap gap-2 text-xs text-gray-500 font-mono mt-auto pt-4 border-t border-gray-900">
-              <span class="bg-[#111] px-2 py-1 border border-gray-800">AWS</span>
-              <span class="bg-[#111] px-2 py-1 border border-gray-800">Data Analysis</span>
-              <span class="bg-[#111] px-2 py-1 border border-gray-800">Machine Learning</span>
-          </div>
-
-        </div>
-      </section>
-
-      <!-- SESSÃO: PROJETOS -->
-      <section class="space-y-6">
-        <h2 class="text-gray-100 text-lg sm:text-xl border-b border-gray-900 pb-2">[ 02_PROJETOS ]</h2>
-        <div class="grid sm:grid-cols-2 gap-4">
-          
-          <!-- Projeto 1: CNH Simulados -->
-          <a href="https://vytor-freitas.github.io/CNH-SIMULADOS/" target="_blank" rel="noopener noreferrer" class="block border border-gray-800 bg-[#0a0a0a] p-6 hover:border-green-500/50 transition-all duration-300 group relative cursor-pointer flex flex-col">
-            <div class="absolute top-0 left-0 w-2 h-2 border-t border-l border-green-500 opacity-0 group-hover:opacity-100 transition-opacity"></div>
-            <div class="absolute bottom-0 right-0 w-2 h-2 border-b border-r border-green-500 opacity-0 group-hover:opacity-100 transition-opacity"></div>
-            <div class="flex justify-between items-start mb-4">
-              <div class="flex flex-col gap-1">
-                <h3 class="text-gray-200 font-bold group-hover:text-green-400 transition-colors flex items-center gap-2">&gt; CNH Simulados</h3>
-                <span class="text-xs text-green-500/60 font-mono">[ONLINE]</span>
-              </div>
-              <i data-lucide="external-link" class="w-[18px] h-[18px] text-gray-600 group-hover:text-green-400 transition-colors"></i>
-            </div>
-            <p class="text-gray-400 text-sm mb-6 leading-relaxed flex-grow">
-              Aplicação web focada em simulados para a prova teórica da CNH. Desenvolvida para ajudar futuros motoristas a testarem os seus conhecimentos de forma interativa e prática.
-            </p>
-            <div class="flex flex-wrap gap-2 text-xs text-gray-500 font-mono mt-auto">
-              <span class="bg-[#111] px-2 py-1 border border-gray-800">Web App</span>
-              <span class="bg-[#111] px-2 py-1 border border-gray-800">Front-end</span>
-              <span class="bg-[#111] px-2 py-1 border border-gray-800">Educação</span>
-            </div>
-          </a>
-
-          <!-- Projeto 2: Ambiente de Estudo -->
-          <a href="https://vytor-freitas.github.io/ambient-de-estudo/" target="_blank" rel="noopener noreferrer" class="block border border-gray-800 bg-[#0a0a0a] p-6 hover:border-green-500/50 transition-all duration-300 group relative cursor-pointer flex flex-col">
-            <div class="absolute top-0 left-0 w-2 h-2 border-t border-l border-green-500 opacity-0 group-hover:opacity-100 transition-opacity"></div>
-            <div class="absolute bottom-0 right-0 w-2 h-2 border-b border-r border-green-500 opacity-0 group-hover:opacity-100 transition-opacity"></div>
-            <div class="flex justify-between items-start mb-4">
-              <div class="flex flex-col gap-1">
-                <h3 class="text-gray-200 font-bold group-hover:text-green-400 transition-colors flex items-center gap-2">&gt; Ambiente de Estudo</h3>
-                <span class="text-xs text-green-500/60 font-mono">[ONLINE]</span>
-              </div>
-              <i data-lucide="external-link" class="w-[18px] h-[18px] text-gray-600 group-hover:text-green-400 transition-colors"></i>
-            </div>
-            <p class="text-gray-400 text-sm mb-6 leading-relaxed flex-grow">
-              Plataforma projetada para otimizar a rotina de estudos. Interface focada em produtividade, organização de tarefas e melhoria na concentração do utilizador.
-            </p>
-            <div class="flex flex-wrap gap-2 text-xs text-gray-500 font-mono mt-auto">
-              <span class="bg-[#111] px-2 py-1 border border-gray-800">UI/UX</span>
-              <span class="bg-[#111] px-2 py-1 border border-gray-800">Produtividade</span>
-              <span class="bg-[#111] px-2 py-1 border border-gray-800">JavaScript</span>
-            </div>
-          </a>
-
-          <!-- Projeto 3: Mojo Code -->
-          <a href="https://www.instagram.com/mojodojocode/" target="_blank" rel="noopener noreferrer" class="block border border-gray-800 bg-[#0a0a0a] p-6 hover:border-yellow-500/50 transition-all duration-300 group relative cursor-pointer flex flex-col">
-            <div class="absolute top-0 left-0 w-2 h-2 border-t border-l border-yellow-500 opacity-0 group-hover:opacity-100 transition-opacity"></div>
-            <div class="absolute bottom-0 right-0 w-2 h-2 border-b border-r border-yellow-500 opacity-0 group-hover:opacity-100 transition-opacity"></div>
-            <div class="flex justify-between items-start mb-4">
-              <div class="flex flex-col gap-1">
-                <h3 class="text-gray-200 font-bold group-hover:text-yellow-400 transition-colors flex items-center gap-2">&gt; Mojo Code</h3>
-                <span class="text-xs text-yellow-500/80 font-mono animate-pulse">[EM DESENVOLVIMENTO]</span>
-              </div>
-              <i data-lucide="external-link" class="w-[18px] h-[18px] text-gray-600 group-hover:text-yellow-400 transition-colors"></i>
-            </div>
-            <p class="text-gray-400 text-sm mb-6 leading-relaxed flex-grow">
-              Software House em fase de planeamento e desenvolvimento. O projeto visa a criação de soluções digitais inovadoras, aplicações web de alta performance e automação de negócios.
-            </p>
-            <div class="flex flex-wrap gap-2 text-xs text-gray-500 font-mono mt-auto">
-              <span class="bg-[#111] px-2 py-1 border border-gray-800">Empreendedorismo</span>
-              <span class="bg-[#111] px-2 py-1 border border-gray-800">Software House</span>
-              <span class="bg-[#111] px-2 py-1 border border-gray-800">Business</span>
-            </div>
-          </a>
-
-        </div>
-      </section>
-
-      <!-- SESSÃO: HABILIDADES / DEPENDÊNCIAS -->
-      <section class="space-y-6">
-        <h2 class="text-gray-100 text-lg sm:text-xl border-b border-gray-900 pb-2">[ 03_DEPENDÊNCIAS_SISTEMA ]</h2>
-        <div class="bg-[#0a0a0a] border border-gray-800 p-6 overflow-x-auto">
-          <pre class="text-gray-400 text-sm leading-relaxed">
-root/
-├── FRONT-END/
-│   ├── JavaScript & TypeScript
-│   ├── React.js / Next.js
-│   ├── Tailwind CSS
-│   └── HTML5 / CSS3
-├── BACK-END/
-│   ├── Node.js / Express
-│   ├── APIs RESTful
-│   └── Bancos de Dados (SQL / NoSQL)
-└── FERRAMENTAS/
-    ├── Git / GitHub
-    ├── Docker
-    ├── Jest (Testes)
-    └── Figma
-          </pre>
-        </div>
-      </section>
-
-      <!-- SESSÃO: CONTATO -->
-      <section class="space-y-6">
-        <h2 class="text-gray-100 text-lg sm:text-xl border-b border-gray-900 pb-2">[ 04_CONEXÃO_REDE ]</h2>
-        <ul class="space-y-4 text-sm sm:text-base font-mono">
-          <li>
-            <a href="mailto:vytorfreitas0@gmail.com" class="flex items-center gap-4 group w-fit">
-              <span class="text-gray-700 group-hover:text-green-500 transition-colors">-&gt;</span>
-              <span class="text-gray-500 w-24 group-hover:text-gray-300 transition-colors">Email:</span>
-              <span class="text-green-400/80 group-hover:text-green-400 border-b border-green-500/0 group-hover:border-green-500/50 transition-all">
-                vytorfreitas0@gmail.com
-              </span>
-            </a>
-          </li>
-          <li>
-            <a href="https://linkedin.com/in/vytor-freitas-dev" target="_blank" rel="noopener noreferrer" class="flex items-center gap-4 group w-fit">
-              <span class="text-gray-700 group-hover:text-green-500 transition-colors">-&gt;</span>
-              <span class="text-gray-500 w-24 group-hover:text-gray-300 transition-colors">LinkedIn:</span>
-              <span class="text-gray-400 group-hover:text-white border-b border-gray-500/0 group-hover:border-gray-500/50 transition-all">
-                linkedin.com/in/vytor-freitas-dev
-              </span>
-            </a>
-          </li>
-          <li>
-            <a href="https://github.com/vytor-freitas" target="_blank" rel="noopener noreferrer" class="flex items-center gap-4 group w-fit">
-              <span class="text-gray-700 group-hover:text-green-500 transition-colors">-&gt;</span>
-              <span class="text-gray-500 w-24 group-hover:text-gray-300 transition-colors">GitHub:</span>
-              <span class="text-gray-400 group-hover:text-white border-b border-gray-500/0 group-hover:border-gray-500/50 transition-all">
-                github.com/vytorfreitas
-              </span>
-            </a>
-          </li>
-        </ul>
-      </section>
-
-      <!-- RODAPÉ -->
-      <footer class="text-center text-xs text-gray-700 pt-16 pb-8 border-t border-gray-900 mt-16">
-        <p>vytorfreitas.dev © <span id="current-year"></span> - Todos os direitos reservados.</p>
-        <p class="mt-2 text-gray-800">Processo finalizado com status 0.</p>
-      </footer>
-
-    </div>
-  </div>
+  <!-- Fonte Inter (Tipografia limpa e editorial) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
   <script>
-    // Inicializar ícones Lucide
-    lucide.createIcons();
-
-    // Data de login formatada
-    document.getElementById('login-date').innerText = new Date().toLocaleDateString('pt-BR');
-    
-    // Ano atual no footer
-    document.getElementById('current-year').innerText = new Date().getFullYear();
-
-    // Efeito de animação do terminal simulando boot
-    setTimeout(() => {
-      document.getElementById('cmd-text').classList.remove('opacity-0');
-    }, 400);
-
-    setTimeout(() => {
-      document.getElementById('hero-section').classList.remove('opacity-0');
-      document.getElementById('main-content').classList.remove('opacity-0');
-    }, 800);
- // --- LÓGICA DO MINIGAME "TERMO DEV" ---
-    const termoGame = (() => {
-      // Banco de palavras focadas no universo da tecnologia (Todas com exatas 5 letras)
-      const WORDS = ["CODAR", "LINUX", "VETOR", "DADOS", "TELAS", "NUVEM", "CICLO", "FONTE", "MOUSE", "TECLA", "PLACA", "TESTE", "FALHA", "LOGIN", "SENHA", "CHAVE", "TOKEN", "AUDIO", "VIDEO", "REDES", "TEXTO", "DEBUG", "BUILD", "SHELL", "MACRO", "FIBRA", "DISCO", "BYTES", "TERMO", "VIRUS", "LOCAL", "CLOUD", "SITES", "HOSTS", "BUSCA", "BUGAR", "START", "RESET", "PASTA", "CABOS"];
-      
-      const getDailyWord = () => {
-        const startDate = new Date('2024-01-01T00:00:00').valueOf();
-        const today = new Date().setHours(0,0,0,0);
-        const diffDays = Math.floor((today - startDate) / 86400000);
-        return WORDS[diffDays % WORDS.length];
-      };
-
-      const dailyWord = getDailyWord();
-      let currentGuess = "";
-      let guesses = [];
-      let gameStatus = "IN_PROGRESS"; // IN_PROGRESS, WON, LOST
-
-      const gridElement = document.getElementById('termo-grid');
-      const notificationElement = document.getElementById('termo-notification');
-
-      // Inicializa o Grid 6x5
-      const initGrid = () => {
-        gridElement.innerHTML = '';
-        for (let r = 0; r < 6; r++) {
-          const row = document.createElement('div');
-          row.className = 'flex gap-1';
-          for (let c = 0; c < 5; c++) {
-            const cell = document.createElement('div');
-            cell.className = 'termo-cell';
-            cell.id = `cell-${r}-${c}`;
-            row.appendChild(cell);
-          }
-          gridElement.appendChild(row);
-        }
-      };
-
-      const showNotification = (msg, isError = false) => {
-        notificationElement.textContent = msg;
-        notificationElement.className = `ml-4 font-bold transition-opacity duration-300 ${isError ? 'text-red-400' : 'text-green-400'}`;
-        notificationElement.classList.remove('opacity-0');
-        if (gameStatus === "IN_PROGRESS") {
-          setTimeout(() => notificationElement.classList.add('opacity-0'), 2500);
-        }
-      };
-
-      const saveState = () => {
-        const todayStr = new Date().toLocaleDateString('pt-BR');
-        localStorage.setItem('termo_portfolio_state', JSON.stringify({ date: todayStr, guesses, status: gameStatus }));
-      };
-
-      const loadState = () => {
-        const todayStr = new Date().toLocaleDateString('pt-BR');
-        const saved = JSON.parse(localStorage.getItem('termo_portfolio_state'));
-        if (saved && saved.date === todayStr) {
-          guesses = saved.guesses || [];
-          gameStatus = saved.status || "IN_PROGRESS";
-        } else {
-          guesses = [];
-          gameStatus = "IN_PROGRESS";
-          localStorage.removeItem('termo_portfolio_state');
-        }
-      };
-
-      const checkWord = (guess, target) => {
-        const result = Array(5).fill('absent');
-        const targetArr = target.split('');
-        
-        // Verifica as letras corretas (Verde)
-        for(let i=0; i<5; i++) {
-          if(guess[i] === target[i]) {
-            result[i] = 'correct';
-            targetArr[i] = null;
-          }
-        }
-        // Verifica as presentes fora de posição (Amarelo)
-        for(let i=0; i<5; i++) {
-          if(result[i] !== 'correct' && targetArr.includes(guess[i])) {
-            result[i] = 'present';
-            targetArr[targetArr.indexOf(guess[i])] = null;
-          }
-        }
-        return result;
-      };
-
-      const updateGrid = () => {
-        // Renderiza palpites passados
-        guesses.forEach((guess, r) => {
-          const result = checkWord(guess, dailyWord);
-          for(let c=0; c<5; c++) {
-            const cell = document.getElementById(`cell-${r}-${c}`);
-            cell.textContent = guess[c];
-            cell.className = `termo-cell termo-${result[c]}`;
-          }
-        });
-
-        // Renderiza linha do palpite atual
-        if (guesses.length < 6 && gameStatus === "IN_PROGRESS") {
-          const r = guesses.length;
-          for(let c=0; c<5; c++) {
-            const cell = document.getElementById(`cell-${r}-${c}`);
-            cell.textContent = currentGuess[c] || "";
-            cell.className = 'termo-cell';
-            
-            // Efeito visual que indica onde será digitada a próxima letra
-            if (c === currentGuess.length) {
-                cell.style.borderColor = '#4ade80';
-            } else {
-                cell.style.borderColor = '';
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            onyx: {
+              950: '#090A0D',
+              900: '#101217',
+              850: '#161920',
+              800: '#1E222B',
+            },
+            gold: {
+              300: '#EAD38C',
+              400: '#D8B863',
+              500: '#C29F47',
             }
           }
         }
-      };
-
-      const updateKeyboardColors = () => {
-        guesses.forEach(guess => {
-          const result = checkWord(guess, dailyWord);
-          for(let i=0; i<5; i++) {
-            const letter = guess[i];
-            const keyEl = document.querySelector(`.key[data-key="${letter}"]`);
-            if (keyEl) {
-              if (result[i] === 'correct') {
-                keyEl.classList.remove('termo-present', 'termo-absent');
-                keyEl.classList.add('termo-correct');
-              } else if (result[i] === 'present' && !keyEl.classList.contains('termo-correct')) {
-                keyEl.classList.remove('termo-absent');
-                keyEl.classList.add('termo-present');
-              } else if (result[i] === 'absent' && !keyEl.classList.contains('termo-correct') && !keyEl.classList.contains('termo-present')) {
-                keyEl.classList.add('termo-absent');
-              }
-            }
-          }
-        });
-      };
-
-      const submitGuess = () => {
-        if (currentGuess.length !== 5) {
-          showNotification("A palavra precisa ter 5 letras!", true);
-          return;
-        }
-        
-        guesses.push(currentGuess);
-        
-        if (currentGuess === dailyWord) {
-          gameStatus = "WON";
-          showNotification("[ ACESSO LIBERADO ] Palavra correta!");
-        } else if (guesses.length === 6) {
-          gameStatus = "LOST";
-          showNotification(`[ ACESSO NEGADO ] A palavra era ${dailyWord}`, true);
-        }
-
-        currentGuess = "";
-        saveState();
-        updateGrid();
-        updateKeyboardColors();
-      };
-
-      const handleInput = (key) => {
-        if (gameStatus !== "IN_PROGRESS") return;
-
-        if (key === 'ENTER') {
-          submitGuess();
-        } else if (key === 'BACKSPACE') {
-          currentGuess = currentGuess.slice(0, -1);
-          updateGrid();
-        } else if (/^[A-Z]$/.test(key)) {
-          if (currentGuess.length < 5) {
-            currentGuess += key;
-            updateGrid();
-          }
-        }
-      };
-
-      // Mapeamento de cliques físicos no miniteclado da tela
-      document.querySelectorAll('.key').forEach(keyEl => {
-        keyEl.addEventListener('click', (e) => {
-          const key = e.currentTarget.getAttribute('data-key');
-          if (key) {
-            handleInput(key);
-            e.currentTarget.style.transform = 'translateY(2px)';
-            setTimeout(() => e.currentTarget.style.transform = '', 100);
-          }
-        });
-      });
-
-      // Mapeamento de digitação livre via teclado do usuário
-      window.addEventListener('keydown', (e) => {
-        if (e.ctrlKey || e.metaKey || e.altKey) return;
-        
-        const key = e.key.toUpperCase();
-        if (key === 'ENTER' || key === 'BACKSPACE') {
-          e.preventDefault();
-          handleInput(key);
-        } else if (/^[A-Z]$/.test(key)) {
-          handleInput(key);
-        }
-      });
-
-      // Roda a inicialização e carrega se já houve progresso salvo hoje
-      initGrid();
-      loadState();
-      updateGrid();
-      updateKeyboardColors();
-      
-      if (gameStatus === "WON") {
-          showNotification("[ ACESSO LIBERADO ] Palavra resolvida.");
-      } else if (gameStatus === "LOST") {
-          showNotification(`[ ACESSO NEGADO ] A palavra era ${dailyWord}`, true);
       }
-    })();
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+      overflow-x: hidden;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Barra de rolagem discreta */
+    ::-webkit-scrollbar {
+      width: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #090A0D;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #272B36;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #C29F47;
+    }
+
+    /* Ajustes para impressão / geração de PDF pelo recrutador */
+    @media print {
+      header, #toast-container, .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #111827 !important;
+      }
+      section {
+        break-inside: avoid;
+        padding-top: 1.5rem !important;
+        padding-bottom: 1.5rem !important;
+      }
+    }
+  </style>
+</head>
+
+<body class="bg-zinc-50 text-zinc-900 dark:bg-onyx-950 dark:text-zinc-100 antialiased selection:bg-gold-500/25 selection:text-gold-300 transition-colors duration-200">
+
+  <!-- Notificação discreta para ações (cópia de contato, filtros, etc.) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 pointer-events-none flex flex-col gap-2 max-w-sm"></div>
+
+  <!-- Cabeçalho Minimalista -->
+  <header class="sticky top-0 z-40 w-full bg-white/90 dark:bg-onyx-950/90 backdrop-blur-md border-b border-zinc-200 dark:border-zinc-800/80">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      
+      <!-- Nome e Assinatura -->
+      <a href="#inicio" class="flex items-center gap-2.5 text-zinc-900 dark:text-white font-semibold tracking-tight text-base">
+        <span class="w-2 h-2 rounded-full bg-gold-400"></span>
+        <span>Vytor Freitas</span>
+      </a>
+
+      <!-- Navegação Principal -->
+      <nav class="hidden md:flex items-center gap-6 text-sm text-zinc-600 dark:text-zinc-400">
+        <a href="#postura" class="hover:text-zinc-950 dark:hover:text-white transition-colors">Atuação Remota</a>
+        <a href="#experiencia" class="hover:text-zinc-950 dark:hover:text-white transition-colors">Experiência</a>
+        <a href="#formacao" class="hover:text-zinc-950 dark:hover:text-white transition-colors">Formação</a>
+        <a href="#projetos" class="hover:text-zinc-950 dark:hover:text-white transition-colors">Projetos</a>
+        <a href="#habilidades" class="hover:text-zinc-950 dark:hover:text-white transition-colors">Habilidades</a>
+      </nav>
+
+      <!-- Controles Direitos -->
+      <div class="flex items-center gap-2">
+        <!-- Botão Imprimir / Salvar PDF -->
+        <button type="button" onclick="window.print()" title="Imprimir ou salvar resumo em PDF"
+          class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:border-zinc-400 dark:hover:border-zinc-600 transition-colors">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6v-8z"></path>
+          </svg>
+          <span>Salvar PDF</span>
+        </button>
+
+        <!-- Alternar Tema (Preto Ônix / Claro) -->
+        <button id="theme-toggle" type="button" aria-label="Alternar tema" title="Alternar entre fundo preto e fundo claro"
+          class="p-2 rounded-lg border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:border-zinc-400 dark:hover:border-zinc-600 transition-colors">
+          <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <!-- Contato -->
+        <a href="#contato"
+          class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium bg-zinc-900 text-white dark:bg-gold-400 dark:text-onyx-950 hover:opacity-90 transition-opacity">
+          Contato
+        </a>
+
+        <!-- Menu Mobile -->
+        <button id="mobile-menu-btn" type="button" aria-label="Abrir navegação"
+          class="md:hidden p-2 rounded-lg border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Menu Mobile -->
+    <div id="mobile-menu" class="hidden md:hidden border-t border-zinc-200 dark:border-zinc-800 bg-white dark:bg-onyx-900 px-4 py-3 space-y-1">
+      <a href="#postura" class="mobile-link block px-3 py-2 rounded-lg text-sm text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-onyx-850">Atuação Remota</a>
+      <a href="#experiencia" class="mobile-link block px-3 py-2 rounded-lg text-sm text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-onyx-850">Experiência</a>
+      <a href="#formacao" class="mobile-link block px-3 py-2 rounded-lg text-sm text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-onyx-850">Formação</a>
+      <a href="#projetos" class="mobile-link block px-3 py-2 rounded-lg text-sm text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-onyx-850">Projetos</a>
+      <a href="#habilidades" class="mobile-link block px-3 py-2 rounded-lg text-sm text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-onyx-850">Habilidades</a>
+    </div>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main class="max-w-5xl mx-auto px-4 sm:px-6">
+
+    <!-- APRESENTAÇÃO & RESUMO ESTRUTURADO -->
+    <section id="inicio" class="pt-12 pb-14 sm:pt-16 sm:pb-20 border-b border-zinc-200 dark:border-zinc-800/80">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        
+        <!-- Coluna Esquerda (7 cols) -->
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-400 text-xs font-medium">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            <span>Disponível para início imediato • Home Office</span>
+          </div>
+
+          <div class="space-y-2.5">
+            <p class="text-sm font-medium text-gold-500 dark:text-gold-400">
+              Vytor Hugo Barbosa Pacheco de Freitas
+            </p>
+            <h1 class="text-3xl sm:text-4xl lg:text-[2.6rem] font-bold tracking-tight text-zinc-900 dark:text-white leading-[1.16]">
+              Tecnologia da Informação, Cloud e Organização Administrativa para times remotos.
+            </h1>
+          </div>
+
+          <p class="text-base text-zinc-600 dark:text-zinc-300 leading-relaxed">
+            Graduando em <strong class="font-semibold text-zinc-900 dark:text-white">Engenharia de Software</strong>, certificado <strong class="font-semibold text-zinc-900 dark:text-white">AWS re/Start Graduate</strong> e <strong class="font-semibold text-zinc-900 dark:text-white">Técnico em Administração</strong>. Tenho vivência prática em atendimento ao público, conferência rigorosa de dados, sistemas corporativos (SIMADE, MK e SUS) e suporte técnico — unindo método administrativo com facilidade para resolver problemas tecnológicos sem depender de microgerenciamento.
+          </p>
+
+          <!-- Seletor de Foco para Recrutadores -->
+          <div class="no-print pt-1">
+            <span class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-2">
+              Filtrar destaque conforme a vaga:
+            </span>
+            <div class="inline-flex flex-wrap gap-1.5 p-1 rounded-xl bg-zinc-200/70 dark:bg-onyx-900 border border-zinc-300/60 dark:border-zinc-800">
+              <button type="button" data-focus="all" class="focus-btn active px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-onyx-800 text-zinc-900 dark:text-white shadow-sm">
+                Perfil Completo
+              </button>
+              <button type="button" data-focus="ti" class="focus-btn px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white">
+                TI, Suporte &amp; Cloud
+              </button>
+              <button type="button" data-focus="admin" class="focus-btn px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white">
+                Administrativo &amp; Dados
+              </button>
+            </div>
+          </div>
+
+          <!-- Ações Principais -->
+          <div class="no-print flex flex-wrap items-center gap-3 pt-2">
+            <a href="https://wa.me/5533984282085?text=Ol%C3%A1%20Vytor%2C%20analisei%20seu%20curr%C3%ADculo%20e%20gostaria%20de%20conversar%20sobre%20uma%20vaga%20remota." target="_blank" rel="noopener noreferrer"
+              class="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold bg-zinc-900 text-white dark:bg-gold-400 dark:text-onyx-950 hover:opacity-95 transition-opacity">
+              <span>Chamar no WhatsApp</span>
+            </a>
+
+            <button type="button" onclick="copyText('vytorfreitas0@gmail.com', 'E-mail copiado: vytorfreitas0@gmail.com')"
+              class="inline-flex items-center gap-2 px-4 py-3 rounded-xl text-sm font-medium bg-white dark:bg-onyx-900 text-zinc-700 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600 transition-colors">
+              <span>vytorfreitas0@gmail.com</span>
+              <svg class="w-3.5 h-3.5 text-zinc-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Coluna Direita (5 cols): Resumo Objetivo do Candidato -->
+        <aside class="lg:col-span-5 rounded-2xl bg-white dark:bg-onyx-900 border border-zinc-200 dark:border-zinc-800 p-6">
+          <div class="flex items-center justify-between pb-4 border-b border-zinc-100 dark:border-zinc-800">
+            <h2 class="text-sm font-semibold text-zinc-900 dark:text-white">Resumo Objetivo</h2>
+            <span class="text-xs text-zinc-500 dark:text-zinc-400">Governador Valadares, MG</span>
+          </div>
+
+          <dl class="divide-y divide-zinc-100 dark:divide-zinc-800/80 text-sm">
+            <div class="py-3 flex justify-between gap-4">
+              <dt class="text-zinc-500 dark:text-zinc-400">Modalidade</dt>
+              <dd class="font-medium text-zinc-900 dark:text-zinc-100 text-right">100% Home Office</dd>
+            </div>
+            <div class="py-3 flex justify-between gap-4">
+              <dt class="text-zinc-500 dark:text-zinc-400">Graduação</dt>
+              <dd class="font-medium text-zinc-900 dark:text-zinc-100 text-right">Engenharia de Software</dd>
+            </div>
+            <div class="py-3 flex justify-between gap-4">
+              <dt class="text-zinc-500 dark:text-zinc-400">Especialização</dt>
+              <dd class="font-medium text-zinc-900 dark:text-zinc-100 text-right">AWS re/Start Graduate</dd>
+            </div>
+            <div class="py-3 flex justify-between gap-4">
+              <dt class="text-zinc-500 dark:text-zinc-400">Formação Técnica</dt>
+              <dd class="font-medium text-zinc-900 dark:text-zinc-100 text-right">Técnico em Administração</dd>
+            </div>
+            <div class="py-3 flex justify-between gap-4">
+              <dt class="text-zinc-500 dark:text-zinc-400">Sistemas &amp; Office</dt>
+              <dd class="font-medium text-zinc-900 dark:text-zinc-100 text-right">Excel, Word, SIMADE, MK, SUS</dd>
+            </div>
+            <div class="py-3 flex justify-between gap-4">
+              <dt class="text-zinc-500 dark:text-zinc-400">Idiomas &amp; CNH</dt>
+              <dd class="font-medium text-zinc-900 dark:text-zinc-100 text-right">Inglês Intermediário • CNH B</dd>
+            </div>
+          </dl>
+
+          <div class="pt-4 mt-1 border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
+            <span>Telefone: +55 (33) 98428-2085</span>
+            <a href="#contato" class="font-medium text-gold-500 dark:text-gold-400 hover:underline">Agendar entrevista →</a>
+          </div>
+        </aside>
+
+      </div>
+    </section>
+
+    <!-- 01 / POSTURA DE TRABALHO & AUTONOMIA NO HOME OFFICE -->
+    <section id="postura" class="py-14 sm:py-16 border-b border-zinc-200 dark:border-zinc-800/80">
+      <div class="mb-8">
+        <span class="text-xs font-semibold text-gold-500 dark:text-gold-400">01 / Forma de Trabalho</span>
+        <h2 class="text-2xl font-bold tracking-tight text-zinc-900 dark:text-white mt-1">
+          Autonomia e Organização no Ambiente Remoto
+        </h2>
+        <p class="text-sm text-zinc-600 dark:text-zinc-400 mt-2 max-w-2xl">
+          Como conduzo minhas entregas no dia a dia para garantir previsibilidade ao gestor e zero retrabalho para a equipe.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="track-card rounded-xl bg-white dark:bg-onyx-900 border border-zinc-200 dark:border-zinc-800 p-5" data-track="admin">
+          <h3 class="text-sm font-semibold text-zinc-900 dark:text-white">1. Conferência e Padronização de Dados</h3>
+          <p class="text-sm text-zinc-600 dark:text-zinc-400 mt-2 leading-relaxed">
+            Acostumado a lidar com documentação escolar, registros financeiros e sistemas governamentais, reviso cada lançamento antes de finalizar, mantendo planilhas e arquivos organizados para consulta rápida de qualquer membro do time.
+          </p>
+        </div>
+
+        <div class="track-card rounded-xl bg-white dark:bg-onyx-900 border border-zinc-200 dark:border-zinc-800 p-5" data-track="ti">
+          <h3 class="text-sm font-semibold text-zinc-900 dark:text-white">2. Resolução Independente de Problemas</h3>
+          <p class="text-sm text-zinc-600 dark:text-zinc-400 mt-2 leading-relaxed">
+            Diante de uma dúvida técnica ou operacional, busco primeiro diagnosticar a causa na documentação ou no sistema e já levo ao gestor o cenário mapeado com sugestões práticas de solução.
+          </p>
+        </div>
+
+        <div class="track-card rounded-xl bg-white dark:bg-onyx-900 border border-zinc-200 dark:border-zinc-800 p-5" data-track="admin">
+          <h3 class="text-sm font-semibold text-zinc-900 dark:text-white">3. Comunicação Clara e Assíncrona</h3>
+          <p class="text-sm text-zinc-600 dark:text-zinc-400 mt-2 leading-relaxed">
+            Experiência diária no atendimento a alunos, pais, servidores e fornecedores. Sei adaptar a linguagem tanto para usuários finais quanto para equipes técnicas, registrando tudo de forma objetiva.
+          </p>
+        </div>
+
+        <div class="track-card rounded-xl bg-white dark:bg-onyx-900 border border-zinc-200 dark:border-zinc-800 p-5" data-track="ti">
+          <h3 class="text-sm font-semibold text-zinc-900 dark:text-white">4. Estrutura Dedicada e Aprendizado Rápido</h3>
+          <p class="text-sm text-zinc-600 dark:text-zinc-400 mt-2 leading-relaxed">
+            Estação de trabalho própria, internet estável e facilidade natural para assimilar novos ERPs, CRMs, ferramentas de chamados ou plataformas em nuvem em poucos dias.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 / EXPERIÊNCIA PROFISSIONAL -->
+    <section id="experiencia" class="py-14 sm:py-16 border-b border-zinc-200 dark:border-zinc-800/80">
+      <div class="mb-8">
+        <span class="text-xs font-semibold text-gold-500 dark:text-gold-400">02 / Histórico Profissional</span>
+        <h2 class="text-2xl font-bold tracking-tight text-zinc-900 dark:text-white mt-1">
+          Experiência de Trabalho
+        </h2>
+      </div>
+
+      <div class="space-y-4">
+        <!-- Cargo 1 -->
+        <article class="track-card rounded-xl bg-white dark:bg-onyx-900 border border-zinc-200 dark:border-zinc-800 p-6" data-track="admin">
+          <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 pb-3 border-b border-zinc-100 dark:border-zinc-800">
+            <div>
+              <h3 class="text-base sm:text-lg font-semibold text-zinc-900 dark:text-white">Assistente Técnico de Educação Básica (ATB)</h3>
+              <p class="text-sm text-zinc-600 dark:text-zinc-300 mt-0.5">SRE-MG — Secretaria Regional de Educação • Governador Valadares, MG</p>
+            </div>
+            <span class="tabular-nums text-xs font-medium text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-md self-start">
+              Out 2023 — Atual
+            </span>
+          </div>
+          <ul class="mt-3.5 space-y-2 text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed list-disc list-inside marker:text-gold-400">
+            <li>Atendimento ao público (alunos, pais e servidores), orientando processos e solucionando demandas administrativas com agilidade.</li>
+            <li>Organização, arquivamento e auditoria de documentação escolar com foco em conformidade e rastreabilidade.</li>
+            <li>Lançamento e conferência de dados de frequência e registros acadêmicos via <strong>Microsoft Excel</strong>, <strong>Word</strong> e <strong>Sistema SIMADE</strong>.</li>
+          </ul>
+        </article>
+
+        <!-- Cargo 2 -->
+        <article class="track-card rounded-xl bg-white dark:bg-onyx-900 border border-zinc-200 dark:border-zinc-800 p-6" data-track="ti">
+          <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 pb-3 border-b border-zinc-100 dark:border-zinc-800">
+            <div>
+              <h3 class="text-base sm:text-lg font-semibold text-zinc-900 dark:text-white">Projetista FTTH</h3>
+              <p class="text-sm text-zinc-600 dark:text-zinc-300 mt-0.5">IBITELECOM • Governador Valadares, MG</p>
+            </div>
+            <span class="tabular-nums text-xs font-medium text-zinc-600 dark:text-zinc-400 bg-zinc-100 dark:bg-onyx-850 border border-zinc-200 dark:border-zinc-800 px-2.5 py-1 rounded-md self-start">
+              Dez 2024 — Mar 2025
+            </span>
+          </div>
+          <ul class="mt-3.5 space-y-2 text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed list-disc list-inside marker:text-gold-400">
+            <li>Desenvolvimento de projetos técnicos de rede de fibra óptica (FTTH) e elaboração de diagramas estruturais de rede.</li>
+            <li>Acompanhamento técnico de infraestrutura e cadastro padronizado dos projetos no <strong>Sistema MK</strong>.</li>
+          </ul>
+        </article>
+
+        <!-- Cargo 3 -->
+        <article class="track-card rounded-xl bg-white dark:bg-onyx-900 border border-zinc-200 dark:border-zinc-800 p-6" data-track="admin">
+          <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 pb-3 border-b border-zinc-100 dark:border-zinc-800">
+            <div>
+              <h3 class="text-base sm:text-lg font-semibold text-zinc-900 dark:text-white">Auxiliar Técnico de Administração</h3>
+              <p class="text-sm text-zinc-600 dark:text-zinc-300 mt-0.5">Valdiesel • Ipatinga, MG</p>
+            </div>
+            <span class="tabular-nums text-xs font-medium text-zinc-600 dark:text-zinc-400 bg-zinc-100 dark:bg-onyx-850 border border-zinc-200 dark:border-zinc-800 px-2.5 py-1 rounded-md self-start">
+              Fev 2023 — Set 2023
+            </span>
+          </div>
+          <ul class="mt-3.5 space-y-2 text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed list-disc list-inside marker:text-gold-400">
+            <li>Elaboração de orçamentos, vendas técnicas de peças, controle de estoque/almoxarifado e check-list de veículos.</li>
+            <li>Apoio direto ao setor financeiro, organização de rotinas internas e contato comercial com fornecedores.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- 03 / FORMAÇÃO ACADÊMICA & CERTIFICAÇÕES -->
+    <section id="formacao" class="py-14 sm:py-16 border-b border-zinc-200 dark:border-zinc-800/80">
+      <div class="mb-8">
+        <span class="text-xs font-semibold text-gold-500 dark:text-gold-400">03 / Qualificação</span>
+        <h2 class="text-2xl font-bold tracking-tight text-zinc-900 dark:text-white mt-1">
+          Formação Acadêmica e Cursos
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="track-card rounded-xl bg-white dark:bg-onyx-900 border border-zinc-200 dark:border-zinc-800 p-5 flex flex-col justify-between" data-track="ti">
+          <div>
+            <span class="tabular-nums text-xs font-medium text-emerald-700 dark:text-emerald-400">2023 — Atual (Graduação)</span>
+            <h3 class="text-base font-semibold text-zinc-900 dark:text-white mt-1.5">Engenharia de Software</h3>
+            <p class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mt-0.5">Universidade Estácio de Sá</p>
+            <p class="text-sm text-zinc-600 dark:text-zinc-400 mt-3 leading-relaxed">
+              Desenvolvimento de plataformas web, arquitetura cloud, otimização de custos e estruturação de dados.
+            </p>
+          </div>
+        </div>
+
+        <div class="track-card rounded-xl bg-white dark:bg-onyx-900 border border-zinc-200 dark:border-zinc-800 p-5 flex flex-col justify-between" data-track="ti">
+          <div>
+            <span class="tabular-nums text-xs font-medium text-gold-600 dark:text-gold-400">Nov/2025 — Fev/2026 (Cloud)</span>
+            <h3 class="text-base font-semibold text-zinc-900 dark:text-white mt-1.5">AWS re/Start Graduate</h3>
+            <p class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mt-0.5">Campinho Digital</p>
+            <p class="text-sm text-zinc-600 dark:text-zinc-400 mt-3 leading-relaxed">
+              Formação prática em computação em nuvem AWS, infraestrutura, segurança, redes e eficiência financeira.
+            </p>
+          </div>
+        </div>
+
+        <div class="track-card rounded-xl bg-white dark:bg-onyx-900 border border-zinc-200 dark:border-zinc-800 p-5 flex flex-col justify-between" data-track="admin">
+          <div>
+            <span class="tabular-nums text-xs font-medium text-zinc-500 dark:text-zinc-400">2023 — 2024 (Técnico)</span>
+            <h3 class="text-base font-semibold text-zinc-900 dark:text-white mt-1.5">Técnico em Administração</h3>
+            <p class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mt-0.5">UNICORP</p>
+            <p class="text-sm text-zinc-600 dark:text-zinc-400 mt-3 leading-relaxed">
+              Rotinas administrativas, controle de dados, atendimento ao público e ferramentas de escritório para suporte organizacional.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 / PROJETOS E ENTREGAS PRÁTICAS -->
+    <section id="projetos" class="py-14 sm:py-16 border-b border-zinc-200 dark:border-zinc-800/80">
+      <div class="mb-8">
+        <span class="text-xs font-semibold text-gold-500 dark:text-gold-400">04 / Portfólio Prático</span>
+        <h2 class="text-2xl font-bold tracking-tight text-zinc-900 dark:text-white mt-1">
+          Projetos e Entregas Técnicas
+        </h2>
+        <p class="text-sm text-zinc-600 dark:text-zinc-400 mt-2">
+          Iniciativas desenvolvidas e aplicadas na prática que refletem minha capacidade de execução e organização.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Projeto Web Real -->
+        <article class="track-card rounded-xl bg-white dark:bg-onyx-900 border border-zinc-200 dark:border-zinc-800 p-5 flex flex-col justify-between" data-track="ti">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="text-xs font-medium text-gold-600 dark:text-gold-400">Projeto Web • 2026</span>
+              <a href="https://vytor-freitas.github.io/ambient-de-estudo/" target="_blank" rel="noopener noreferrer"
+                class="text-xs font-semibold text-zinc-900 dark:text-white hover:text-gold-400 underline underline-offset-4">
+                Abrir projeto ↗
+              </a>
+            </div>
+            <h3 class="text-base font-semibold text-zinc-900 dark:text-white">
+              Hub de Concurso — Ambiente de Estudo
+            </h3>
+            <p class="text-sm text-zinc-600 dark:text-zinc-400 mt-2.5 leading-relaxed">
+              Plataforma educacional desenvolvida para aplicação de testes legislativos e organização de estudos, estruturada com foco em desempenho, navegação direta e clareza para o usuário.
+            </p>
+          </div>
+          <div class="pt-4 mt-4 border-t border-zinc-100 dark:border-zinc-800 text-xs text-zinc-500 dark:text-zinc-400">
+            Desenvolvimento Web • Estruturação de Conteúdo
+          </div>
+        </article>
+
+        <!-- Entrega Técnica 2 -->
+        <article class="track-card rounded-xl bg-white dark:bg-onyx-900 border border-zinc-200 dark:border-zinc-800 p-5 flex flex-col justify-between" data-track="ti">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="text-xs font-medium text-emerald-700 dark:text-emerald-400">Infraestrutura • IBITELECOM</span>
+            </div>
+            <h3 class="text-base font-semibold text-zinc-900 dark:text-white">
+              Diagramação de Redes FTTH &amp; Gestão MK
+            </h3>
+            <p class="text-sm text-zinc-600 dark:text-zinc-400 mt-2.5 leading-relaxed">
+              Mapeamento lógico de topologias de fibra óptica e documentação técnica no Sistema MK, garantindo que equipes de campo e suporte tivessem dados precisos sobre cada ponto de rede.
+            </p>
+          </div>
+          <div class="pt-4 mt-4 border-t border-zinc-100 dark:border-zinc-800 text-xs text-zinc-500 dark:text-zinc-400">
+            Redes FTTH • Documentação Técnica • Sistema MK
+          </div>
+        </article>
+
+        <!-- Entrega Administrativa 3 -->
+        <article class="track-card rounded-xl bg-white dark:bg-onyx-900 border border-zinc-200 dark:border-zinc-800 p-5 flex flex-col justify-between" data-track="admin">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="text-xs font-medium text-zinc-500 dark:text-zinc-400">Gestão de Dados • SRE-MG</span>
+            </div>
+            <h3 class="text-base font-semibold text-zinc-900 dark:text-white">
+              Conferência Documental &amp; Fluxo SIMADE
+            </h3>
+            <p class="text-sm text-zinc-600 dark:text-zinc-400 mt-2.5 leading-relaxed">
+              Controle sistemático de registros de presença e documentação institucional integrando planilhas em Excel ao Sistema SIMADE, assegurando integridade nas informações reportadas.
+            </p>
+          </div>
+          <div class="pt-4 mt-4 border-t border-zinc-100 dark:border-zinc-800 text-xs text-zinc-500 dark:text-zinc-400">
+            Excel • Auditoria de Dados • Sistema SIMADE
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 05 / COMPETÊNCIAS E FERRAMENTAS -->
+    <section id="habilidades" class="py-14 sm:py-16 border-b border-zinc-200 dark:border-zinc-800/80">
+      <div class="mb-8">
+        <span class="text-xs font-semibold text-gold-500 dark:text-gold-400">05 / Conhecimentos</span>
+        <h2 class="text-2xl font-bold tracking-tight text-zinc-900 dark:text-white mt-1">
+          Sistemas, Ferramentas e Competências
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Bloco Tecnologia & Cloud -->
+        <div class="track-card rounded-xl bg-white dark:bg-onyx-900 border border-zinc-200 dark:border-zinc-800 p-6" data-track="ti">
+          <h3 class="text-base font-semibold text-zinc-900 dark:text-white">Tecnologia, Cloud e Suporte</h3>
+          <p class="text-sm text-zinc-600 dark:text-zinc-400 mt-2 leading-relaxed">
+            Desenvolvimento de aplicações web, foco estrutural em arquitetura em nuvem e estratégias de eficiência financeira.
+          </p>
+          <div class="mt-4 flex flex-wrap gap-2">
+            <span class="px-3 py-1 rounded-md text-xs font-medium bg-zinc-100 dark:bg-onyx-850 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800">AWS Cloud</span>
+            <span class="px-3 py-1 rounded-md text-xs font-medium bg-zinc-100 dark:bg-onyx-850 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800">Otimização de Custos</span>
+            <span class="px-3 py-1 rounded-md text-xs font-medium bg-zinc-100 dark:bg-onyx-850 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800">Desenvolvimento Web Estático</span>
+            <span class="px-3 py-1 rounded-md text-xs font-medium bg-zinc-100 dark:bg-onyx-850 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800">Lógica de Programação</span>
+            <span class="px-3 py-1 rounded-md text-xs font-medium bg-zinc-100 dark:bg-onyx-850 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800">Projetos FTTH</span>
+            <span class="px-3 py-1 rounded-md text-xs font-medium bg-zinc-100 dark:bg-onyx-850 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800">Inglês Intermediário</span>
+          </div>
+        </div>
+
+        <!-- Bloco Sistemas & Pacote Office -->
+        <div class="track-card rounded-xl bg-white dark:bg-onyx-900 border border-zinc-200 dark:border-zinc-800 p-6" data-track="admin">
+          <h3 class="text-base font-semibold text-zinc-900 dark:text-white">Sistemas e Pacote Office</h3>
+          <p class="text-sm text-zinc-600 dark:text-zinc-400 mt-2 leading-relaxed">
+            Utilização avançada de planilhas e sistemas de gestão para organização de dados, controle de informações e apoio a processos internos.
+          </p>
+          <div class="mt-4 flex flex-wrap gap-2">
+            <span class="px-3 py-1 rounded-md text-xs font-medium bg-zinc-100 dark:bg-onyx-850 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800">Microsoft Excel</span>
+            <span class="px-3 py-1 rounded-md text-xs font-medium bg-zinc-100 dark:bg-onyx-850 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800">Microsoft Word</span>
+            <span class="px-3 py-1 rounded-md text-xs font-medium bg-zinc-100 dark:bg-onyx-850 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800">Sistema SIMADE</span>
+            <span class="px-3 py-1 rounded-md text-xs font-medium bg-zinc-100 dark:bg-onyx-850 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800">Sistema MK</span>
+            <span class="px-3 py-1 rounded-md text-xs font-medium bg-zinc-100 dark:bg-onyx-850 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800">Sistema SUS</span>
+            <span class="px-3 py-1 rounded-md text-xs font-medium bg-zinc-100 dark:bg-onyx-850 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800">Organização de Dados</span>
+            <span class="px-3 py-1 rounded-md text-xs font-medium bg-zinc-100 dark:bg-onyx-850 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800">Atendimento ao Público</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 / CONTATO DIRETO -->
+    <section id="contato" class="py-14 sm:py-20">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        
+        <div class="lg:col-span-6 space-y-5">
+          <div>
+            <span class="text-xs font-semibold text-gold-500 dark:text-gold-400">06 / Contato</span>
+            <h2 class="text-2xl font-bold tracking-tight text-zinc-900 dark:text-white mt-1">
+              Vamos conversar sobre a sua vaga
+            </h2>
+            <p class="text-sm text-zinc-600 dark:text-zinc-400 mt-2 leading-relaxed">
+              Estou disponível para entrevistas online e início imediato em posições Home Office nas áreas de TI, Suporte Técnico, Cloud ou Apoio Administrativo.
+            </p>
+          </div>
+
+          <div class="space-y-3">
+            <!-- E-mail -->
+            <div class="flex items-center justify-between gap-3 p-4 rounded-xl bg-white dark:bg-onyx-900 border border-zinc-200 dark:border-zinc-800">
+              <div class="min-w-0">
+                <span class="block text-xs text-zinc-500 dark:text-zinc-400">E-mail</span>
+                <span class="text-sm font-medium text-zinc-900 dark:text-white truncate block">vytorfreitas0@gmail.com</span>
+              </div>
+              <button type="button" onclick="copyText('vytorfreitas0@gmail.com', 'E-mail copiado!')"
+                class="no-print px-3 py-1.5 rounded-lg text-xs font-medium border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 hover:border-gold-400 transition-colors shrink-0">
+                Copiar
+              </button>
+            </div>
+
+            <!-- Telefone / WhatsApp -->
+            <div class="flex items-center justify-between gap-3 p-4 rounded-xl bg-white dark:bg-onyx-900 border border-zinc-200 dark:border-zinc-800">
+              <div class="min-w-0">
+                <span class="block text-xs text-zinc-500 dark:text-zinc-400">Telefone / WhatsApp</span>
+                <span class="tabular-nums text-sm font-medium text-zinc-900 dark:text-white block">+55 (33) 98428-2085</span>
+              </div>
+              <div class="no-print flex items-center gap-2 shrink-0">
+                <button type="button" onclick="copyText('+55 (33) 98428-2085', 'Telefone copiado!')"
+                  class="px-3 py-1.5 rounded-lg text-xs font-medium border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 hover:border-gold-400 transition-colors">
+                  Copiar
+                </button>
+                <a href="https://wa.me/5533984282085" target="_blank" rel="noopener noreferrer"
+                  class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-500 transition-colors">
+                  WhatsApp
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Formulário Direto para WhatsApp -->
+        <div class="no-print lg:col-span-6 rounded-xl bg-white dark:bg-onyx-900 border border-zinc-200 dark:border-zinc-800 p-6">
+          <h3 class="text-sm font-semibold text-zinc-900 dark:text-white">Enviar mensagem rápida</h3>
+          <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1 mb-4">
+            Preencha abaixo para abrir a conversa já com o assunto da oportunidade:
+          </p>
+
+          <form id="quick-contact-form" class="space-y-3.5">
+            <div>
+              <label for="recruiter-name" class="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1">Seu nome ou empresa</label>
+              <input id="recruiter-name" type="text" required placeholder="Ex: Mariana — RH"
+                class="w-full px-3.5 py-2.5 rounded-lg text-sm bg-zinc-50 dark:bg-onyx-950 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none focus:border-gold-400" />
+            </div>
+
+            <div>
+              <label for="role-area" class="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1">Área da vaga</label>
+              <select id="role-area"
+                class="w-full px-3.5 py-2.5 rounded-lg text-sm bg-zinc-50 dark:bg-onyx-950 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-white focus:outline-none focus:border-gold-400">
+                <option value="TI / Suporte Técnico">TI / Suporte Técnico</option>
+                <option value="Cloud AWS / Infraestrutura">Cloud AWS / Infraestrutura</option>
+                <option value="Administrativo / Controle de Dados">Administrativo / Controle de Dados</option>
+                <option value="Atendimento / Operações Home Office">Atendimento / Operações Home Office</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="custom-note" class="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1">Mensagem (opcional)</label>
+              <textarea id="custom-note" rows="2" placeholder="Gostaria de agendar uma conversa..."
+                class="w-full px-3.5 py-2.5 rounded-lg text-sm bg-zinc-50 dark:bg-onyx-950 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none focus:border-gold-400"></textarea>
+            </div>
+
+            <button type="submit"
+              class="w-full py-2.5 px-4 rounded-lg text-sm font-semibold bg-zinc-900 text-white dark:bg-gold-400 dark:text-onyx-950 hover:opacity-95 transition-opacity">
+              Iniciar conversa no WhatsApp
+            </button>
+          </form>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Rodapé -->
+  <footer class="border-t border-zinc-200 dark:border-zinc-800/80 py-8">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500 dark:text-zinc-400">
+      <span>© 2026 Vytor Hugo Barbosa Pacheco de Freitas</span>
+      <div class="flex items-center gap-5">
+        <a href="https://vytor-freitas.github.io/ambient-de-estudo/" target="_blank" rel="noopener noreferrer" class="hover:text-zinc-900 dark:hover:text-white transition-colors">Ambiente de Estudo</a>
+        <a href="mailto:vytorfreitas0@gmail.com" class="hover:text-zinc-900 dark:hover:text-white transition-colors">E-mail</a>
+        <a href="#inicio" class="hover:text-zinc-900 dark:hover:text-white transition-colors">Voltar ao topo ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script>
+    // Notificação Toast discreta (sem alert())
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'pointer-events-auto flex items-center gap-2 px-4 py-2.5 rounded-lg bg-onyx-900 text-zinc-100 border border-zinc-700 shadow-lg text-xs font-medium opacity-0 translate-y-2 transition-all duration-200';
+      toast.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span><span>${message}</span>`;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('opacity-0', 'translate-y-2');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 200);
+      }, 2800);
+    }
+
+    // Cópia compatível com iFrames
+    function copyText(text, successMsg) {
+      try {
+        const temp = document.createElement('textarea');
+        temp.value = text;
+        temp.setAttribute('readonly', '');
+        temp.style.position = 'absolute';
+        temp.style.left = '-9999px';
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+        showToast(successMsg);
+      } catch (err) {
+        showToast(text);
+      }
+    }
+
+    // Alternar Tema (Preto Ônix / Claro)
+    document.getElementById('theme-toggle').addEventListener('click', () => {
+      const isDark = document.documentElement.classList.toggle('dark');
+      showToast(isDark ? 'Fundo preto ativado' : 'Fundo claro ativado');
+    });
+
+    // Menu Mobile
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+    document.querySelectorAll('.mobile-link').forEach(link => {
+      link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+    });
+
+    // Filtro de Destaque por Área (TI / Administrativo / Completo)
+    const focusButtons = document.querySelectorAll('.focus-btn');
+    const trackCards = document.querySelectorAll('.track-card');
+
+    focusButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const selected = btn.getAttribute('data-focus');
+
+        focusButtons.forEach(b => {
+          b.classList.remove('active', 'bg-white', 'dark:bg-onyx-800', 'text-zinc-900', 'dark:text-white', 'shadow-sm', 'font-semibold');
+          b.classList.add('text-zinc-600', 'dark:text-zinc-400', 'font-medium');
+        });
+        btn.classList.add('active', 'bg-white', 'dark:bg-onyx-800', 'text-zinc-900', 'dark:text-white', 'shadow-sm', 'font-semibold');
+        btn.classList.remove('text-zinc-600', 'dark:text-zinc-400', 'font-medium');
+
+        trackCards.forEach(card => {
+          const track = card.getAttribute('data-track');
+          card.style.opacity = (selected === 'all' || track === selected) ? '1' : '0.4';
+        });
+      });
+    });
+
+    // Envio Rápido WhatsApp
+    document.getElementById('quick-contact-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('recruiter-name').value.trim();
+      const area = document.getElementById('role-area').value;
+      const note = document.getElementById('custom-note').value.trim();
+
+      let msg = `Olá Vytor! Aqui é ${name}. Vi seu portfólio e gostaria de conversar sobre uma oportunidade Home Office na área de ${area}.`;
+      if (note) msg += ` (${note})`;
+
+      window.open(`https://wa.me/5533984282085?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+    });
   </script>
 </body>
 </html>
